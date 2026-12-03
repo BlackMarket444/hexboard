@@ -146,6 +146,16 @@ class FlickClipDrawable(
 class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorScheme) :
     DynamicThemeProvider {
     override val layers: List<Int> get() = kdcMatcher.layers
+    // Hexboard modification: outline colours from the theme (see AdvancedThemeOptions).
+    private val letterOutline: Int? = colorScheme.extended.advancedThemeOptions.keyOutlineColor
+    private val functionalOutline: Int? = colorScheme.extended.advancedThemeOptions.functionalKeyOutlineColor
+
+    override fun keyOutlineColorFor(visualStyle: KeyVisualStyle): Int? = when (visualStyle) {
+        KeyVisualStyle.Normal, KeyVisualStyle.Spacebar -> letterOutline
+        KeyVisualStyle.Functional, KeyVisualStyle.StickyOff -> functionalOutline
+        else -> null
+    }
+
     override val keyBorders: Boolean
 
     override val keyboardColor: Int
@@ -251,9 +261,14 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         addState(stateSet, drawable)
     }
 
-    private fun makeVisualStyle(background: Int, foreground: Int, highlight: Int, foregroundPressed: Int, roundedness: Dp): VisualStyleDescriptor {
+    private fun makeVisualStyle(background: Int, foreground: Int, highlight: Int, foregroundPressed: Int, roundedness: Dp, outline: Int? = null): VisualStyleDescriptor {
         val bg = coloredRoundedRectangle(background, dp(roundedness))
         val bgPressed = coloredRoundedRectangle(Color(highlight).compositeOver(Color(background)).toArgb(), dp(roundedness))
+        // Hexboard modification: outlined keys for themes that ask for them.
+        if (outline != null) {
+            bg.setStroke(dp(1.5.dp).toInt().coerceAtLeast(1), outline)
+            bgPressed.setStroke(dp(1.5.dp).toInt().coerceAtLeast(1), outline)
+        }
         val fgPressed = Color(foregroundPressed).compositeOver(Color(foreground)).toArgb()
 
         val flickBg = Color(foreground).let {
@@ -456,6 +471,7 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
                     if(expertMode) transparent else onKeyColor,
                     highlight, highlightForeground,
                     keyCornerRadius,
+                    letterOutline,
                 )
             } else {
                 makeVisualStyle(
@@ -481,7 +497,8 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
                     functionalKeyColor,
                     if(expertMode) Color(onKeyColor).copy(alpha = 0.2f).toArgb() else onKeyColor,
                     highlight, highlightForeground,
-                    keyCornerRadius
+                    keyCornerRadius,
+                    functionalOutline
                 )
             } else {
                 makeVisualStyle(
@@ -497,7 +514,8 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
                     keyColor,
                     if(expertMode) Color(onKeyColor).copy(alpha = 0.2f).toArgb() else onKeyColor,
                     highlight, highlightForeground,
-                    keyCornerRadius
+                    keyCornerRadius,
+                    functionalOutline
                 )
             } else {
                 makeVisualStyle(
@@ -518,7 +536,7 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
             ),
 
             KeyVisualStyle.Spacebar to when {
-                keyBorders -> makeVisualStyle(keyColor, onKeyColor, highlight, highlightForeground, spaceCornerRadius)
+                keyBorders -> makeVisualStyle(keyColor, onKeyColor, highlight, highlightForeground, spaceCornerRadius, letterOutline)
                 expertMode -> makeVisualStyle(
                     colorScheme.outline.copy(alpha = 0.1f).toArgb(),
                     onKeyColor,

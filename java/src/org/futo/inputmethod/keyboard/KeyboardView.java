@@ -517,6 +517,7 @@ public class KeyboardView extends View {
             mHexPaint.setPathEffect(new CornerPathEffect(density * 4.0f));
             mHexPaint.setColor(color.getDefaultColor());
             canvas.drawPath(path, mHexPaint);
+            drawHexOutline(key, canvas, path, density);
         } else {
             // Themes with image or layered backgrounds: draw the theme's own drawable, cut to shape.
             canvas.save();
@@ -525,7 +526,27 @@ public class KeyboardView extends View {
                     Math.round(left + cellW), Math.round(top + cellH + o));
             background.draw(canvas);
             canvas.restore();
+            drawHexOutline(key, canvas, path, density);
         }
+    }
+
+    /** Hexboard modification: neon-style outline for themes that set one (see AdvancedThemeOptions). */
+    private void drawHexOutline(@Nonnull final Key key, @Nonnull final Canvas canvas,
+            @Nonnull final Path path, final float density) {
+        if (mDrawableProvider == null) return;
+        final Integer outline = mDrawableProvider.keyOutlineColorFor(key.getVisualStyle());
+        if (outline == null) return;
+        mHexPaint.setStyle(Paint.Style.STROKE);
+        mHexPaint.setPathEffect(new CornerPathEffect(density * 4.0f));
+        // A wide, faint stroke under a thin bright one reads as a soft glow.
+        mHexPaint.setColor(outline);
+        mHexPaint.setAlpha(Math.round(Color.alpha(outline) * 0.22f));
+        mHexPaint.setStrokeWidth(density * 4.0f);
+        canvas.drawPath(path, mHexPaint);
+        mHexPaint.setColor(outline);
+        mHexPaint.setStrokeWidth(density * 1.4f);
+        canvas.drawPath(path, mHexPaint);
+        mHexPaint.setStyle(Paint.Style.FILL);
     }
 
     // Draw key background.

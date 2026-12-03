@@ -42,4 +42,9 @@ data class AdvancedThemeOptions(
     val hintWeight: Float? = null,
 
     val centerHints: Boolean = false,
+
+    // Hexboard modification: optional outlines drawn around keys (letters, and functional keys
+    // such as shift, delete and ?123). Null means no outline, as in stock FUTO themes.
+    val keyOutlineColor: Int? = null,
+    val functionalKeyOutlineColor: Int? = null,
 )

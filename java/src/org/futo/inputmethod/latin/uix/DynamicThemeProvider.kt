@@ -39,6 +39,9 @@ interface DynamicThemeProvider {
     val layers: List<Int>
     val keyBorders: Boolean
 
+    /** Hexboard modification: outline colour for keys of this style, or null for no outline. */
+    fun keyOutlineColorFor(visualStyle: KeyVisualStyle): Int? = null
+
     val keyboardColor: Int
     val keyColor: Int
 
